@@ -1,0 +1,169 @@
+<template>
+  <div class="bg-[#121217] rounded-xl overflow-hidden border border-white/5">
+    <!-- 表头 -->
+    <div
+      class="grid grid-cols-[50px_1fr_150px_100px_80px_60px] gap-4 px-6 py-3 text-[11px] uppercase tracking-wider text-gray-500 font-semibold border-b border-white/5 sticky top-0 bg-[#121217] z-10"
+    >
+      <div>#</div>
+      <div>标题</div>
+      <div>专辑</div>
+      <div>来源</div>
+      <div>时长</div>
+      <div class="text-right">操作</div>
+    </div>
+
+    <!-- 列表主体 -->
+    <div
+      v-for="(song, index) in props.songs"
+      :key="song.id"
+      class="song-row grid grid-cols-[50px_1fr_150px_100px_80px_60px] gap-4 px-6 py-3 items-center cursor-pointer group border-t border-white/5 transition-colors"
+      :class="{ 'bg-indigo-500/10 border-l-2! border-indigo-500!': currentSongId === song.id }"
+      @dblclick="playSong(song)"
+    >
+      <!-- 1. 序号 / 播放状态 -->
+      <div class="text-sm text-gray-500 font-semibold flex items-center gap-1">
+        <template v-if="currentSongId === song.id">
+          <!-- 假设你用的是 Iconify 的图标，如果没有可以用普通的 i 标签代替 -->
+          <i-mdi-volume-high class="text-indigo-400 text-sm animate-pulse" />
+        </template>
+        <template v-else>
+          <span class="group-hover:hidden">{{ index + 1 }}</span>
+          <!-- 悬浮时把序号变成播放小图标 -->
+          <i-mdi-play class="hidden group-hover:block text-white" />
+        </template>
+      </div>
+
+      <!-- 2. 标题 + 歌手 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded bg-linear-to-br from-indigo-500/20 to-purple-600/20 shrink-0">
+          <img
+            :src="song.cover?.replace('http://', 'https://')"
+            referrerpolicy="no-referrer"
+            class="w-10 h-10 rounded object-cover"
+            alt="cover"
+          />
+        </div>
+        <div class="min-w-0">
+          <div
+            class="text-sm font-medium truncate"
+            :class="currentSongId === song.id ? 'text-indigo-400' : 'text-gray-200'"
+          >
+            {{ song.name }}
+          </div>
+          <div class="text-[11px] text-gray-500 truncate">{{ song.artist }}</div>
+        </div>
+      </div>
+
+      <!-- 3. 专辑 -->
+      <div class="text-xs text-gray-400 truncate">{{ song.album }}</div>
+      <!--      来源-->
+      <div class="text-xs text-gray-400 truncate">
+        <span
+          v-if="song.source === 'kugou'"
+          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-kg"
+        >
+          酷狗
+        </span>
+        <span
+          v-else-if="song.source === 'qq'"
+          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-qq"
+        >
+          QQ
+        </span>
+        <span
+          v-else-if="song.source === 'netease'"
+          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-wy"
+        >
+          网易云音乐
+        </span>
+      </div>
+
+      <!-- 4. 时长 -->
+      <div class="text-xs text-gray-500">{{ formatTime(song.duration) }}</div>
+
+      <!-- 6. 操作按钮 -->
+      <div class="flex items-center justify-end gap-3 text-gray-500">
+        <!-- @click.stop 阻止事件冒泡，防止触发双击播放 -->
+        <button class="hover:text-rose-400 transition" @click.stop="toggleLike(song)">
+          <i-mdi-heart class="text-base" />
+          <!--          :class="{ 'text-rose-400': song.isLiked }"-->
+        </button>
+        <button class="hover:text-white transition" @click.stop="showMore(song)">
+          <i-mdi-dots-vertical class="text-base" />
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.tag-qq {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.tag-kg {
+  background: #1b2648;
+  color: #5a97ff;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.tag-wy {
+  background: #3f171b;
+  color: #f95958;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+</style>
+
+<script setup lang="ts">
+import { ref, onUnmounted, onMounted } from 'vue'
+import { Song } from '@/apis/playlist/types'
+import { usePlayerStore } from '@/stores/player'
+import { Events } from '@wailsio/runtime'
+
+const playerStore = usePlayerStore()
+const props = defineProps<{
+  songs: Song[]
+}>()
+
+let cleanup: () => void
+onMounted(() => {
+  cleanup = Events.On('player:load-error', (ev) => {
+    // 资源失效的事件
+    console.log('收到错误：', ev.data)
+  })
+})
+onUnmounted(() => cleanup())
+
+const currentSongId = ref<string>('1') // 默认第一首在播放
+
+const playSong = (song: Song) => {
+  if (currentSongId.value === song.id) return // 如果双击的是当前歌，不做处理
+
+  currentSongId.value = song.id
+
+  playerStore.playSong(song)
+}
+
+// ==========================================
+// 4. 辅助工具方法
+// ==========================================
+// 时间格式化：秒 -> mm:ss
+const formatTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+}
+
+// 切换收藏
+const toggleLike = (song: Song) => {
+  // song.isLiked = !song.isLiked
+  // console.log(`💖 ${song.name} 收藏状态: ${song.isLiked}`)
+}
+
+// 更多操作
+const showMore = (song: Song) => {
+  console.log(`⚙️ 打开 ${song.name} 的更多操作菜单`)
+}
+</script>

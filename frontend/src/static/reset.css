@@ -1,0 +1,125 @@
+@layer base {
+    * {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+   现代化 CSS Reset
+   ========================================================================== */
+
+    /* 1. 统一盒模型，让元素的宽高包含 padding 和 border */
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    /* 2. 移除所有元素的默认外边距和内边距 */
+    * {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* 3. 优化全局字体渲染，并确保 html 和 body 占满全屏高度 */
+    html,
+    body {
+        height: 100%;
+    }
+
+    body {
+        /* 防止字体在 macOS 上显得过粗 */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        /* 行高设定，通常 1.5 左右比较适合阅读 */
+        line-height: 1.5;
+        /* 设置一个通用的无衬线字体栈 */
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        /* 禁用移动端点击时的默认蓝色高亮背景（桌面端其实无影响，但加上更严谨） */
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 4. 媒体元素默认以块级显示，避免底部空隙，并限制最大宽度 */
+    img,
+    picture,
+    video,
+    canvas,
+    svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    /* 5. 表单元素默认继承父级字体，避免大小不一 */
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+        /* 去除按钮的默认背景色和边框 */
+        outline: none;
+        border: none;
+        background: transparent;
+    }
+
+    /* 6. 让按钮鼠标悬浮变小手 */
+    button {
+        cursor: pointer;
+    }
+
+    /* 7. 避免长单词或 URL 导致横向滚动溢出 */
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        overflow-wrap: break-word;
+    }
+
+    /* 8. 移除列表的默认样式 */
+    ul,
+    ol {
+        list-style: none;
+    }
+
+    /* 9. 移除 a 标签的默认下划线和颜色 */
+    a {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    /* 10. 移除表格的默认空隙 */
+    table {
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+
+    /* ==========================================================================
+       可选：自定义滚动条样式 (非常契合你之前的暗色播放器风格)
+       ========================================================================== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.25);
+    }
+}
+
