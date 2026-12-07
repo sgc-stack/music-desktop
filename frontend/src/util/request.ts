@@ -1,20 +1,34 @@
 import axios from 'axios'
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types/api'
-
+import { useConfigStore } from '@/stores/config'
+import { AppConfig } from '../../bindings/changeme/config'
+const configStore = useConfigStore()
 class Request {
   private instance: AxiosInstance
 
   constructor(config: AxiosRequestConfig) {
     // 1. 创建 axios 实例
+    // config.baseURL = configStore.serverAddr
+    // console.log('请求地址：', config.baseURL)
     this.instance = axios.create(config)
 
     // 2. 请求拦截器 (可以在这里统一加上 Token 等)
     this.instance.interceptors.request.use(
-      (config) => {
+      async (config) => {
         // 比如：如果有 token，就加上
         // const token = localStorage.getItem('token')
         // if (token) config.headers.Authorization = `Bearer ${token}`
+
+        const configStore = useConfigStore()
+
+        // 2. 如果发现当前没有后端地址，主动去加载
+        if (!configStore.serverAddr) {
+          console.log('未检测到后端地址，正在动态加载...')
+          await configStore.loadServerAddr()
+        }
+        // 3. 把拿到的地址拼接到 baseURL 上
+        config.baseURL = configStore.serverAddr + '/api/v1'
         return config
       },
       (error) => {
@@ -77,7 +91,5 @@ class Request {
 
 // 导出配置好的 axios 实例
 export default new Request({
-  // 你的 Go 后端地址
-  baseURL: '/api/v1',
   timeout: 10000,
 })

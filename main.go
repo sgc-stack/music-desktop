@@ -184,15 +184,15 @@ func main() {
 	menus.GenMenu(app)
 
 	gh, err := github.New(github.Config{
-		Repository:    "你的用户名/仓库名",  // 例如 "myorg/myapp"
-		ChecksumAsset: "SHA256SUMS", // 可选，用于校验文件完整性
+		Repository: "sgc-stack/music-desktop", // 例如 "myorg/myapp"
+		//ChecksumAsset: "SHA256SUMS",              // 可选，用于校验文件完整性
 	})
 	if err != nil {
 		log.Fatalf("github.New: %v", err)
 	}
 
 	if err := app.Updater.Init(updater.Config{
-		CurrentVersion: "1.0.0",
+		CurrentVersion: "1.0.4",
 		Providers:      []updater.Provider{gh}, // 把上面配好的 GitHub 源放进这里
 	}); err != nil {
 		log.Fatalf("Updater.Init: %v", err)

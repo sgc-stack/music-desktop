@@ -24,6 +24,10 @@ const closeWindows = () => {
   Window.Close()
 }
 
+const minWindow = () => {
+  Window.Minimise()
+}
+
 const searchData = ref<SearchParam>({
   keyword: '',
   type: 'song',
@@ -174,7 +178,24 @@ const handleSearch = () => {
             </el-segmented>
           </div>
 
-          <div class="h-full">
+          <div class="h-full flex">
+            <button
+              class="group w-14 h-full flex items-center justify-center hover:bg-gray-600 text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
+              @click="minWindow"
+            >
+              <svg
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+
             <button
               class="group w-14 h-full flex items-center justify-center hover:bg-red-500 text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
               @click="closeWindows"
