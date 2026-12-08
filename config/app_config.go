@@ -12,7 +12,8 @@ import (
 )
 
 type AppConfig struct {
-	ServerAddr string `json:"serverAddr"`
+	ServerAddr   string `json:"serverAddr"`
+	DownLocation string `json:"downLocation"`
 }
 
 func NewAppConfig() *AppConfig {
@@ -21,7 +22,7 @@ func NewAppConfig() *AppConfig {
 
 // ServiceStartup 实现 ServiceStartup 接口，Wails 启动时会自动调用
 func (ac *AppConfig) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {
-	fmt.Printf("加载的配置文件")
+
 	// 在这里调用你的方法
 	if err := ac.LoadConfig(); err != nil {
 		return fmt.Errorf("加载配置失败: %w", err)
@@ -29,8 +30,18 @@ func (ac *AppConfig) ServiceStartup(ctx context.Context, options application.Ser
 	return nil
 }
 
+func (ac *AppConfig) SetDownLocation(downLocation string) error {
+	path, err := getConfigPath()
+	if err != nil {
+		return err
+	}
+	ac.DownLocation = downLocation
+	data, _ := json.MarshalIndent(ac, "", "  ")
+	return os.WriteFile(path, data, 0644)
+}
+
 func (ac *AppConfig) SetServerAddr(address string) error {
-	fmt.Printf("保存服务器地址")
+
 	path, err := getConfigPath()
 	if err != nil {
 		return err
@@ -42,7 +53,12 @@ func (ac *AppConfig) SetServerAddr(address string) error {
 
 func (ac *AppConfig) GetServerAddr() (string, error) {
 	addr := ac.ServerAddr
-	fmt.Printf("获取出的服务器地址:%s", addr)
+
+	return addr, nil
+}
+
+func (ac *AppConfig) GetDownLocation() (string, error) {
+	addr := ac.DownLocation
 	return addr, nil
 }
 
@@ -74,6 +90,6 @@ func (ac *AppConfig) LoadConfig() error {
 	var cfg AppConfig
 	_ = json.Unmarshal(data, &cfg)
 	ac.ServerAddr = cfg.ServerAddr
-	fmt.Printf("加载的服务器地址：%s", ac.ServerAddr)
+	ac.DownLocation = cfg.DownLocation
 	return nil
 }

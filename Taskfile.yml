@@ -23,11 +23,17 @@ tasks:
     summary: Builds the application
     cmds:
       - task: "{{.GOOS}}:build"
+    vars:
+      VERSION: '{{.VERSION | default "dev"}}'
 
   package:
     summary: Packages a production build of the application
     cmds:
       - task: "{{.GOOS}}:package"
+        vars:
+          VERSION: '{{.VERSION}}'
+    vars:
+      VERSION: '{{.VERSION | default "dev"}}'
 
   run:
     summary: Runs the application

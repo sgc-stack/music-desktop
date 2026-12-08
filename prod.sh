@@ -1,13 +1,16 @@
 #!/bin/bash
-
-# 只要有任何一步报错，立刻停止脚本
 set -e
+VERSION="2.0.6"
+echo "🔖 当前构建版本: $VERSION"
 
-echo "🚀 [1/8] 开始编译 Wails 应用..."
-PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:/opt/homebrew/opt/libarchive/lib/pkgconfig" \
-CGO_CFLAGS="$(pkg-config --cflags mpv)" \
-CGO_LDFLAGS="$(pkg-config --libs mpv)" \
-wails3 package GOOS=darwin EXTRA_TAGS=private_mac_apis
+# 公共环境变量只设置一次
+export PKG_CONFIG_PATH="/opt/homebrew/lib/pkgconfig:/opt/homebrew/opt/libarchive/lib/pkgconfig"
+export CGO_CFLAGS="$(pkg-config --cflags mpv)"
+export CGO_LDFLAGS="$(pkg-config --libs mpv)"
+
+echo "🚀 [1/8] 开始编译并打包 Wails 应用（注入版本号）..."
+# 注意这里把 VERSION 传进去了
+wails3 package GOOS=darwin EXTRA_TAGS=private_mac_apis VERSION=${VERSION}
 
 APP="bin/music-desktop.app"
 BIN="$APP/Contents/MacOS/music-desktop"
@@ -35,6 +38,7 @@ echo "🧹 [4/8] 清理主程序中的重复 LC_RPATH..."
 while install_name_tool -delete_rpath "@executable_path/../Frameworks/" "$BIN" 2>/dev/null; do :; done
 
 echo "🔏 [5/8] 重新进行 Ad-hoc 代码签名..."
+# 因为 dylibbundler 和 install_name_tool 改变了包内容，必须重新签名
 codesign --force --deep --sign - "$APP"
 
 if ! codesign --verify --deep --strict "$APP"; then
@@ -43,7 +47,11 @@ if ! codesign --verify --deep --strict "$APP"; then
 fi
 
 echo "💿 [6/8] 生成 DMG 安装包..."
-wails3 task darwin:create:dmg
+# 注意：如果你在这里用 wails3 task darwin:create:dmg，它可能依赖了 build 再次触发编译，
+# 把之前的签名和动态库注入覆盖掉。如果 Taskfile 里 dmg 任务依赖 build，这里要把 VERSION 也传进去：
+# wails3 task darwin:create:dmg VERSION=${VERSION}
+# 或者如果你 Taskfile 里 dmg 只是调用 tool package --format dmg 不再编译，原样即可：
+wails3 task darwin:create:dmg VERSION=${VERSION}
 
 echo "🗜️ [7/8] 生成用于自动更新的 ZIP 压缩包..."
 cd bin

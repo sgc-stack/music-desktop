@@ -88,6 +88,9 @@
           <i-mdi-heart class="text-base" />
           <!--          :class="{ 'text-rose-400': song.isLiked }"-->
         </button>
+        <button class="hover:text-rose-400 transition" @click.stop="downLoad(song)">
+          <i-lucide-download class="text-base" />
+        </button>
         <button class="hover:text-white transition" @click.stop="showMore(song)">
           <i-mdi-dots-vertical class="text-base" />
         </button>
@@ -121,11 +124,33 @@ import { ref, onUnmounted, onMounted } from 'vue'
 import { Song } from '@/apis/playlist/types'
 import { usePlayerStore } from '@/stores/player'
 import { Events } from '@wailsio/runtime'
-
+import { showSuccess, showWarning } from '@/composables/useToast'
 const playerStore = usePlayerStore()
 const props = defineProps<{
   songs: Song[]
 }>()
+import { DownloadService } from '../../../../bindings/changeme/utils/index'
+import { useConfigStore } from '@/stores/config'
+const configStore = useConfigStore()
+const downLoad = async (song: Song) => {
+  await DownloadService.StarDownload(
+    song.id,
+    song.name,
+    song.source,
+    song.artist,
+    configStore.downLocation,
+    configStore.serverAddr
+  )
+
+  // download: error
+}
+
+Events.On('download:error', (ev) => {
+  showWarning(ev.data)
+})
+Events.On('download:success', (ev) => {
+  showSuccess(ev.data)
+})
 
 let cleanup: () => void
 onMounted(() => {

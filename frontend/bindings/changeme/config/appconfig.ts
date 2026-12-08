@@ -5,12 +5,20 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
+export function GetDownLocation(): $CancellablePromise<string> {
+    return $Call.ByID(1105801348);
+}
+
 export function GetServerAddr(): $CancellablePromise<string> {
     return $Call.ByID(1341804847);
 }
 
 export function LoadConfig(): $CancellablePromise<void> {
     return $Call.ByID(439144267);
+}
+
+export function SetDownLocation(downLocation: string): $CancellablePromise<void> {
+    return $Call.ByID(409987464, downLocation);
 }
 
 export function SetServerAddr(address: string): $CancellablePromise<void> {

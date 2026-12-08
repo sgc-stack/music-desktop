@@ -26,8 +26,9 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 var (
-	lyricWindow *application.WebviewWindow
-	windowMu    sync.Mutex
+	lyricWindow    *application.WebviewWindow
+	windowMu       sync.Mutex
+	currentVersion = "dev"
 )
 
 func init() {
@@ -55,6 +56,9 @@ func main() {
 			application.NewService(utils.NewParseLrcService()),
 			application.NewService(config.NewAppConfig()),
 			application.NewService(utils.NewQRService()),
+			application.NewService(services.NewFetchQrStatusService()),
+			application.NewService(utils.NewDownloadService()),
+			application.NewService(utils.NewSelectFolder()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -184,15 +188,15 @@ func main() {
 	menus.GenMenu(app)
 
 	gh, err := github.New(github.Config{
-		Repository: "sgc-stack/music-desktop", // 例如 "myorg/myapp"
-		//ChecksumAsset: "SHA256SUMS",              // 可选，用于校验文件完整性
+		Repository:    "sgc-stack/music-desktop", // 例如 "myorg/myapp"
+		ChecksumAsset: "SHA256SUMS",              // 可选，用于校验文件完整性
 	})
 	if err != nil {
 		log.Fatalf("github.New: %v", err)
 	}
 
 	if err := app.Updater.Init(updater.Config{
-		CurrentVersion: "1.0.4",
+		CurrentVersion: currentVersion,
 		Providers:      []updater.Provider{gh}, // 把上面配好的 GitHub 源放进这里
 	}); err != nil {
 		log.Fatalf("Updater.Init: %v", err)

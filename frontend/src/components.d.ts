@@ -18,6 +18,10 @@ declare module 'vue' {
     IBxlQq: typeof import('~icons/bxl/qq')['default']
     IEiChevronRight: typeof import('~icons/ei/chevron-right')['default']
     ILucideCookie: typeof import('~icons/lucide/cookie')['default']
+    ILucideDownload: typeof import('~icons/lucide/download')['default']
+    ILucideHeadphones: typeof import('~icons/lucide/headphones')['default']
+    ILucideInfo: typeof import('~icons/lucide/info')['default']
+    ILucideListMusic: typeof import('~icons/lucide/list-music')['default']
     ILucideLoader2: typeof import('~icons/lucide/loader2')['default']
     ILucidePlugZap: typeof import('~icons/lucide/plug-zap')['default']
     ILucideQrCode: typeof import('~icons/lucide/qr-code')['default']
@@ -42,5 +46,6 @@ declare module 'vue' {
     ProgressBar: typeof import('./components/ProgressBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    Toast: typeof import('./components/Toast.vue')['default']
   }
 }

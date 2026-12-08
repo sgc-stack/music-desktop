@@ -76,7 +76,8 @@ const handleSearch = () => {
           <div
             class="w-8 h-8 rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20"
           >
-            <el-icon><ColdDrink /></el-icon>
+            <!--            <el-icon><ColdDrink /></el-icon>-->
+            <img src="../static/appicon.png" alt="1" />
           </div>
           <div class="flex flex-col justify-center">
             <span class="text-white text-[15px] font-bold leading-tight tracking-wide"

@@ -9,6 +9,8 @@ import { parseWordLrc } from '@/util/parseLrc'
 import { LyricLine, ParseLrcService } from '../../bindings/changeme/utils/index'
 const playerStore = usePlayerStore()
 import { PlayerService } from '../../bindings/changeme/services/index'
+import { useConfigStore } from '@/stores/config'
+const configStore = useConfigStore()
 
 // 监听 Pinia 里的当前歌曲变化，去拉取音频流
 watch(
@@ -18,7 +20,7 @@ watch(
     if (playerStore.isPlaying) {
       try {
         await PlayerService.Play(
-          `http://localhost:8080/api/v1/music/stream?id=${newSong.id}&source=${newSong.source}`
+          `${configStore.serverAddr}/api/v1/music/stream?id=${newSong.id}&source=${newSong.source}`
         )
         console.log('已调用go代码播放音乐')
       } catch (err) {

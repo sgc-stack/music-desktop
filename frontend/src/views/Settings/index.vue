@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, onActivated } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useConfigStore } from '@/stores/config'
-import { checkQrScanState, getQrAddr, loadSystemCookies, textConnApi } from '@/apis/system'
-import { QRService } from '../../../bindings/changeme/utils/index'
-import { Events } from '@wailsio/runtime'
+import { getQrAddr, loadSystemCookies, textConnApi } from '@/apis/system'
+import { QRService, SelectFolder } from '../../../bindings/changeme/utils/index'
+import { FetchQrStatusService } from '../../../bindings/changeme/services/index'
+import { showWarning } from '@/composables/useToast'
 
 const configStore = useConfigStore()
 
 interface SoftwareConfig {
   serverAddr?: string
+  downLocation?: string
 }
 const kugouCookie = ref<string>('')
 const qqCookie = ref<string>('')
@@ -25,10 +27,21 @@ const qrDialog = reactive({
   statusColor: '#ffffff', // 状态文字颜色
   canRefresh: false, // 是否显示「重新获取二维码」按钮
 })
+
 const qrCodeContent = ref<string>('')
 const softwareCnf = ref<SoftwareConfig>({
   serverAddr: '',
+  downLocation: '',
 })
+
+const selectDir = async () => {
+  try {
+    softwareCnf.value.downLocation = await SelectFolder.SelectDownloadFolder()
+    await configStore.saveDownLocation(softwareCnf.value.downLocation)
+  } catch (e) {
+    showWarning('目录打开失败')
+  }
+}
 //保存地址
 const saveAddr = async () => {
   if (!softwareCnf.value.serverAddr) {
@@ -36,6 +49,13 @@ const saveAddr = async () => {
   }
   await configStore.saveServerAddr(softwareCnf.value.serverAddr)
 }
+
+// const saveDownLocation = async () => {
+//   if (!softwareCnf.value.downLocation) {
+//     return
+//   }
+// }
+
 const testing = ref<boolean>(false)
 const connStatus = ref<{
   ok: boolean
@@ -102,9 +122,11 @@ const loadAllCookies = async () => {
   wangYiCookie.value = data.netease
   qqCookie.value = data.qq
 }
-onMounted(() => {
+onMounted(async () => {
   softwareCnf.value.serverAddr = configStore.serverAddr
-  loadAllCookies()
+  softwareCnf.value.downLocation = configStore.downLocation
+  console.log('下载位置：' + configStore.downLocation)
+  await loadAllCookies()
 })
 const refreshQr = () => {}
 const closeQrDialog = () => {
@@ -122,16 +144,23 @@ const checkStatus = async () => {
     return
   }
   try {
-    const data = await checkQrScanState(qrDialog.platform, qrDialog.key)
-    await Events.Emit('setting-widnows', data)
+    const data = await FetchQrStatusService.FetchQrStatus(
+      softwareCnf.value.serverAddr +
+        '/api/v1/system/qr_login/' +
+        qrDialog.platform +
+        '?key=' +
+        encodeURIComponent(qrDialog.key) + //(key)
+        '&_t=' +
+        encodeURIComponent(Date.now().toString())
+    )
 
-    if (data.status === 'success') {
+    if (data?.data.status === 'success') {
       if (qrDialog.platform === 'kugou') {
-        kugouCookie.value = data.cookie
+        kugouCookie.value = data.data.cookie
       } else if (qrDialog.platform === 'netease') {
-        wangYiCookie.value = data.cookie
+        wangYiCookie.value = data.data.cookie
       } else if (qrDialog.platform === 'qq') {
-        qqCookie.value = data.cookie
+        qqCookie.value = data.data.cookie
       }
 
       qrDialog.visible = false
@@ -259,6 +288,29 @@ const poll = checkStatus
               扫码
             </button>
           </div>
+        </div>
+      </div>
+
+      <div class="border border-[#2b2b2e] p-5 rounded-2xl bg-[#121218]">
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#20213f] text-[#6366f1]"
+          >
+            <i-lucide-server />
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold set-text">下载位置</h2>
+            <p class="text-[11px] set-muted">歌曲下载到电脑上的位置</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input
+            placeholder="请输入歌曲保存位置"
+            v-model="softwareCnf.downLocation"
+            disabled
+            class="flex-1 bg-[#25252a] border border-[#39393e] rounded-xl pt-2.5 pb-2.5 pl-3 pr-3 text-[13px]"
+          />
+          <button class="set-btn-ghost" @click="selectDir">选择下载目录</button>
         </div>
       </div>
     </div>
