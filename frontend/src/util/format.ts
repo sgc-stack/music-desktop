@@ -23,3 +23,10 @@ export function formatNumber(num: number | undefined | null): string {
   // 保留 1 位小数（比如 1.2万），并把末尾的 .0 去掉（比如 1.0万 变成 1万）
   return wanValue.toFixed(1).replace(/\.0$/, '') + '万'
 }
+
+export const formatTime = (time: number) => {
+  if (!time || isNaN(time)) return '00:00'
+  const m = Math.floor(time / 60)
+  const s = Math.floor(time % 60)
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+}

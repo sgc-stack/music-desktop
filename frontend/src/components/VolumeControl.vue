@@ -11,7 +11,7 @@
 
     <!-- 垂直滑块面板：利用 group-hover 控制显示隐藏，加上过渡 -->
     <div
-      class="invisible absolute bottom-full left-1/2 z-[999] mb-3 flex -translate-x-1/2 translate-y-2 flex-col items-center rounded-xl border border-[#333] bg-[#1e1e24] p-3 opacity-0 shadow-xl transition-all duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
+      class="invisible absolute bottom-full left-1/2 z-999 mb-3 flex -translate-x-1/2 translate-y-2 flex-col items-center rounded-xl border border-[#333] bg-[#1e1e24] p-3 opacity-0 shadow-xl transition-all duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
     >
       <!-- 小三角箭头 -->
       <div

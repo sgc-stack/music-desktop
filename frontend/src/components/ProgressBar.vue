@@ -20,6 +20,7 @@ const handleInput = async (e: Event) => {
 }
 // 4. 松开鼠标，触发真正的跳转
 const handleChange = async (e: Event) => {
+  if (!canSeek.value) return
   isDragging.value = false
   const jd = Number((e.target as HTMLInputElement).value)
   await PlayerService.Seek(jd)
@@ -83,16 +84,26 @@ const progressPercent = computed(() => {
   if (!d || d <= 0) return 0 // duration 未就绪 → 进度归 0，不要 fallback 100
   return Math.min(100, (localTime.value / d) * 100)
 })
+
+const canSeek = computed(() => {
+  // 条件 1：列表不能为空
+  // 条件 2：必须有歌曲正在加载（时长大于 0）
+  // 条件 3：如果你有 isPlaying 状态，也可以加上
+  return playerStore.playlist.length > 0 && playerStore.duration > 0
+})
 </script>
 
 <template>
-  <div class="flex flex-col w-full group space-y-2">
-    <div class="flex justify-center items-center space-x-4">
+  <div class="group flex w-full flex-col space-y-2">
+    <div class="flex items-center justify-center space-x-4">
       <button @click="playerStore.prev()">
         <i-mdi-skip-previous class="text-xl" />
       </button>
       <button @click="switchPlayStatus">
-        <component :is="playerStore.isPlaying ? IconPause : IconPlay" class="w-6 h-6" />
+        <component
+          :is="playerStore.isPlaying ? IconPause : IconPlay"
+          class="h-6 w-6"
+        />
       </button>
       <button @click="playerStore.next()">
         <i-mdi-skip-next class="text-xl" />
@@ -100,27 +111,30 @@ const progressPercent = computed(() => {
     </div>
     <div class="flex flex-row items-center gap-3">
       <!-- 当前时间 -->
-      <span class="text-[11px] text-gray-500 font-mono w-10 text-right select-none">
+      <span
+        class="w-10 text-right font-mono text-[11px] text-gray-500 select-none"
+      >
         {{ formatTime(localTime) }}
       </span>
       <!-- 进度条主体 -->
-      <div class="relative flex-1 flex items-center h-4">
+      <div class="relative flex h-4 flex-1 items-center">
         <input
           type="range"
           min="0"
           :max="playerStore.duration || 100"
           step="0.1"
+          :disabled="!canSeek"
           v-model.number="localTime"
           @input="handleInput"
           @change="handleChange"
-          class="custom-range absolute w-full h-1 appearance-none cursor-pointer z-10 bg-transparent"
+          class="custom-range absolute z-10 h-1 w-full cursor-pointer appearance-none bg-transparent"
           :style="{
             '--progress': `${progressPercent}%`,
           }"
         />
       </div>
       <!-- 总时长 -->
-      <span class="text-[11px] text-gray-500 font-mono w-10 select-none">
+      <span class="w-10 font-mono text-[11px] text-gray-500 select-none">
         {{ formatTime(playerStore.duration) }}
       </span>
     </div>

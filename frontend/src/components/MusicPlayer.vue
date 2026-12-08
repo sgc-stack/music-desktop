@@ -5,11 +5,12 @@ import ProgressBar from '@/components/ProgressBar.vue'
 import { usePlayerStore } from '@/stores/player'
 import { Events } from '@wailsio/runtime'
 import { loadLyricApi } from '@/apis/songs'
-import { parseWordLrc } from '@/util/parseLrc'
+
 import { LyricLine, ParseLrcService } from '../../bindings/changeme/utils/index'
 const playerStore = usePlayerStore()
 import { PlayerService } from '../../bindings/changeme/services/index'
 import { useConfigStore } from '@/stores/config'
+import PlayList from '@/components/PlayList.vue'
 const configStore = useConfigStore()
 
 // 监听 Pinia 里的当前歌曲变化，去拉取音频流
@@ -43,7 +44,6 @@ watch(
   }
 )
 
-const openVolume = () => {}
 const handleSeek = async (time: number) => {
   // playerStore.setCurrentTime(time)
   // await PlayerService.Seek(time)
@@ -107,8 +107,6 @@ Events.On('lyric-window-ready', () => {
     Events.Emit('player-lyrics-sync', playerStore.lyrics)
   }
 })
-
-// --------------- 播放音乐go事件相关 ---------------
 </script>
 
 <template>
@@ -169,6 +167,7 @@ Events.On('lyric-window-ready', () => {
         <i-mdi-subtitles class="text-xl" />
       </button>
       <VolumeControl />
+      <PlayList />
     </div>
   </div>
 </template>

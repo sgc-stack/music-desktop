@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { Song } from '@/apis/playlist/types'
 import { LyricLine } from '../../bindings/changeme/utils'
+import { PlayerService } from '../../bindings/changeme/services/index'
 // import { LyricLine } from '@/apis/songs/types'
 
 export const usePlayerStore = defineStore('player', () => {
@@ -44,8 +45,8 @@ export const usePlayerStore = defineStore('player', () => {
     if (index !== -1) {
       currentIndex.value = index
     } else {
-      playlist.value = [song]
-      currentIndex.value = 0
+      playlist.value.push(song)
+      currentIndex.value = playlist.value.length - 1
     }
     isPlaying.value = true
   }
@@ -62,6 +63,13 @@ export const usePlayerStore = defineStore('player', () => {
     currentTime.value = time
   }
 
+  const clearPlayList = () => {
+    PlayerService.Stop().then(() => {
+      playlist.value = []
+      currentIndex.value = -1
+    }) //暂停当前播放的歌曲
+  }
+
   // 3. 下一首
   const next = () => {
     if (playlist.value.length === 0) return
@@ -76,7 +84,8 @@ export const usePlayerStore = defineStore('player', () => {
   const prev = () => {
     if (playlist.value.length === 0) return
     // 如果到了第一首，循环回最后一首
-    currentIndex.value = (currentIndex.value - 1 + playlist.value.length) % playlist.value.length
+    currentIndex.value =
+      (currentIndex.value - 1 + playlist.value.length) % playlist.value.length
     isPlaying.value = true
   }
 
@@ -111,5 +120,6 @@ export const usePlayerStore = defineStore('player', () => {
     setLyrics,
     updateLyricIndex,
     lyrics,
+    clearPlayList,
   }
 })
