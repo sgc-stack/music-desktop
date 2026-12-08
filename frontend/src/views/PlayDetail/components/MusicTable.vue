@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-[#121217] rounded-xl overflow-hidden border border-white/5">
+  <div class="overflow-hidden rounded-xl border border-white/5 bg-[#121217]">
     <!-- 表头 -->
     <div
-      class="grid grid-cols-[50px_1fr_150px_100px_80px_60px] gap-4 px-6 py-3 text-[11px] uppercase tracking-wider text-gray-500 font-semibold border-b border-white/5 sticky top-0 bg-[#121217] z-10"
+      class="sticky top-0 z-10 grid grid-cols-[50px_1fr_150px_100px_80px_60px] gap-4 border-b border-white/5 bg-[#121217] px-6 py-3 text-[11px] font-semibold tracking-wider text-gray-500 uppercase"
     >
       <div>#</div>
       <div>标题</div>
@@ -16,63 +16,72 @@
     <div
       v-for="(song, index) in props.songs"
       :key="song.id"
-      class="song-row grid grid-cols-[50px_1fr_150px_100px_80px_60px] gap-4 px-6 py-3 items-center cursor-pointer group border-t border-white/5 transition-colors"
-      :class="{ 'bg-indigo-500/10 border-l-2! border-indigo-500!': currentSongId === song.id }"
+      class="song-row group grid cursor-pointer grid-cols-[50px_1fr_150px_100px_80px_60px] items-center gap-4 border-t border-white/5 px-6 py-3 transition-colors"
+      :class="{
+        'border-l-2! border-indigo-500! bg-indigo-500/10':
+          currentSongId === song.id,
+      }"
       @dblclick="playSong(song)"
     >
       <!-- 1. 序号 / 播放状态 -->
-      <div class="text-sm text-gray-500 font-semibold flex items-center gap-1">
+      <div class="flex items-center gap-1 text-sm font-semibold text-gray-500">
         <template v-if="currentSongId === song.id">
           <!-- 假设你用的是 Iconify 的图标，如果没有可以用普通的 i 标签代替 -->
-          <i-mdi-volume-high class="text-indigo-400 text-sm animate-pulse" />
+          <i-mdi-volume-high class="animate-pulse text-sm text-indigo-400" />
         </template>
         <template v-else>
           <span class="group-hover:hidden">{{ index + 1 }}</span>
           <!-- 悬浮时把序号变成播放小图标 -->
-          <i-mdi-play class="hidden group-hover:block text-white" />
+          <i-mdi-play class="hidden text-white group-hover:block" />
         </template>
       </div>
 
       <!-- 2. 标题 + 歌手 -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded bg-linear-to-br from-indigo-500/20 to-purple-600/20 shrink-0">
+      <div class="flex min-w-0 items-center gap-3">
+        <div
+          class="h-10 w-10 shrink-0 rounded bg-linear-to-br from-indigo-500/20 to-purple-600/20"
+        >
           <img
             :src="song.cover?.replace('http://', 'https://')"
             referrerpolicy="no-referrer"
-            class="w-10 h-10 rounded object-cover"
+            class="h-10 w-10 rounded object-cover"
             alt="cover"
           />
         </div>
         <div class="min-w-0">
           <div
-            class="text-sm font-medium truncate"
-            :class="currentSongId === song.id ? 'text-indigo-400' : 'text-gray-200'"
+            class="truncate text-sm font-medium"
+            :class="
+              currentSongId === song.id ? 'text-indigo-400' : 'text-gray-200'
+            "
           >
             {{ song.name }}
           </div>
-          <div class="text-[11px] text-gray-500 truncate">{{ song.artist }}</div>
+          <div class="truncate text-[11px] text-gray-500">
+            {{ song.artist }}
+          </div>
         </div>
       </div>
 
       <!-- 3. 专辑 -->
-      <div class="text-xs text-gray-400 truncate">{{ song.album }}</div>
+      <div class="truncate text-xs text-gray-400">{{ song.album }}</div>
       <!--      来源-->
-      <div class="text-xs text-gray-400 truncate">
+      <div class="truncate text-xs text-gray-400">
         <span
           v-if="song.source === 'kugou'"
-          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-kg"
+          class="tag-kg shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
         >
           酷狗
         </span>
         <span
           v-else-if="song.source === 'qq'"
-          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-qq"
+          class="tag-qq shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
         >
           QQ
         </span>
         <span
           v-else-if="song.source === 'netease'"
-          class="text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 tag-wy"
+          class="tag-wy shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
         >
           网易云音乐
         </span>
@@ -84,14 +93,23 @@
       <!-- 6. 操作按钮 -->
       <div class="flex items-center justify-end gap-3 text-gray-500">
         <!-- @click.stop 阻止事件冒泡，防止触发双击播放 -->
-        <button class="hover:text-rose-400 transition" @click.stop="toggleLike(song)">
+        <button
+          class="transition hover:text-rose-400"
+          @click.stop="toggleLike(song)"
+        >
           <i-mdi-heart class="text-base" />
           <!--          :class="{ 'text-rose-400': song.isLiked }"-->
         </button>
-        <button class="hover:text-rose-400 transition" @click.stop="downLoad(song)">
+        <button
+          class="transition hover:text-rose-400"
+          @click.stop="downLoad(song)"
+        >
           <i-lucide-download class="text-base" />
         </button>
-        <button class="hover:text-white transition" @click.stop="showMore(song)">
+        <button
+          class="transition hover:text-white"
+          @click.stop="showMore(song)"
+        >
           <i-mdi-dots-vertical class="text-base" />
         </button>
       </div>
@@ -145,21 +163,24 @@ const downLoad = async (song: Song) => {
   // download: error
 }
 
-Events.On('download:error', (ev) => {
-  showWarning(ev.data)
-})
-Events.On('download:success', (ev) => {
-  showSuccess(ev.data)
-})
-
-let cleanup: () => void
 onMounted(() => {
-  cleanup = Events.On('player:load-error', (ev) => {
+  Events.On('player:load-error', (ev) => {
     // 资源失效的事件
     console.log('收到错误：', ev.data)
   })
+
+  Events.On('download:error', (ev) => {
+    showWarning(ev.data)
+  })
+  Events.On('download:success', (ev) => {
+    showSuccess(ev.data)
+  })
 })
-onUnmounted(() => cleanup())
+onUnmounted(() => {
+  Events.Off('player:load-error')
+  Events.Off('download:error')
+  Events.Off('download:success')
+})
 
 const currentSongId = ref<string>('1') // 默认第一首在播放
 

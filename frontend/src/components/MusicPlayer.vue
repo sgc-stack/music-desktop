@@ -22,7 +22,6 @@ watch(
         await PlayerService.Play(
           `${configStore.serverAddr}/api/v1/music/stream?id=${newSong.id}&source=${newSong.source}`
         )
-        console.log('已调用go代码播放音乐')
       } catch (err) {
         console.error('播放失败：', (err as Error).message)
       }
@@ -44,15 +43,7 @@ watch(
   }
 )
 
-// 监听 Play/Pause 状态
-// watch(
-//   () => playerStore.isPlaying,
-//   (playing) => {
-//     if (!audioRef.value) return
-//     playing ? audioRef.value.play().catch((e) => console.error(e)) : audioRef.value.pause()
-//   }
-// )
-
+const openVolume = () => {}
 const handleSeek = async (time: number) => {
   // playerStore.setCurrentTime(time)
   // await PlayerService.Seek(time)
@@ -105,8 +96,6 @@ const initWidth = () => {
 
 initWidth()
 
-const audioRef = ref<HTMLAudioElement | null>(null)
-
 const showLyric = () => {
   Events.Emit('open-lyric-window')
 }
@@ -116,10 +105,6 @@ Events.On('lyric-window-ready', () => {
   if (playerStore.currentSong) {
     // 把当前的歌词同步过去
     Events.Emit('player-lyrics-sync', playerStore.lyrics)
-    // 把当前的时间同步过去
-    // if (audioRef.value) {
-    //   Events.Emit('player-time-sync', audioRef.value.currentTime)
-    // }
   }
 })
 
@@ -128,13 +113,13 @@ Events.On('lyric-window-ready', () => {
 
 <template>
   <div
-    class="text-white flex items-center justify-between h-full p-4 cursor-pointer"
+    class="flex h-full cursor-pointer items-center justify-between p-4 text-white"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
-    <div class="flex gap-3 max-w-52 w-1/4 shrink-0 items-center">
+    <div class="flex w-1/4 max-w-52 shrink-0 items-center gap-3">
       <div
-        class="w-12 h-12 rounded-lg bg-linear-to-br from-indigo-600/40 to-purple-800/40 flex items-center justify-center shadow-lg shrink-0"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-indigo-600/40 to-purple-800/40 shadow-lg"
       >
         <img
           :src="playerStore.currentSong.cover?.replace('http://', 'https://')"
@@ -145,30 +130,31 @@ Events.On('lyric-window-ready', () => {
       </div>
 
       <!-- 关键：使用 flex-1 和 min-w-0 强制限定内部宽度 -->
-      <div class="flex-1 min-w-0 flex flex-col justify-center">
-        <div class="text-sm text-white font-semibold truncate w-full">
+      <div class="flex min-w-0 flex-1 flex-col justify-center">
+        <div class="w-full truncate text-sm font-semibold text-white">
           {{ playerStore.currentSong?.name || '未知' }}
         </div>
 
         <!-- 文本容器，这里测试宽度 -->
-        <div ref="textContainerRef" class="w-full overflow-hidden mt-0.5">
+        <div ref="textContainerRef" class="mt-0.5 w-full overflow-hidden">
           <!-- 文本本体 -->
           <div
             ref="textInnerRef"
-            class="text-[11px] text-gray-500 whitespace-nowrap inline-block"
+            class="inline-block text-[11px] whitespace-nowrap text-gray-500"
             :style="{
               transform: `translateX(${isHovering && isOverflow ? moveDistance : 0}px)`,
               transition: `transform ${isHovering && isOverflow ? duration : '0.3s'} linear`,
             }"
           >
-            {{ playerStore.currentSong?.artist }} - {{ playerStore.currentSong?.album }}
+            {{ playerStore.currentSong?.artist }} -
+            {{ playerStore.currentSong?.album }}
           </div>
         </div>
       </div>
 
       <div
         v-if="playerStore.currentSong"
-        class="shrink-0 text-gray-500 hover:text-white cursor-pointer transition-colors ml-1"
+        class="ml-1 shrink-0 cursor-pointer text-gray-500 transition-colors hover:text-white"
       >
         <el-icon size="16"><StarFilled /></el-icon>
       </div>
@@ -177,11 +163,12 @@ Events.On('lyric-window-ready', () => {
       <!--      进度条-->
       <ProgressBar @seek="handleSeek" />
     </div>
-    <div class="w-1/4">
+    <div class="flex w-1/4 justify-center gap-1.5">
       <!--      控制-->
       <button @click="showLyric">
         <i-mdi-subtitles class="text-xl" />
       </button>
+      <VolumeControl />
     </div>
   </div>
 </template>

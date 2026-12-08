@@ -33,17 +33,19 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="flex justify-between items-center mb-4">
+    <div class="mb-4 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <i-ph-fire class="text-orange-400" />
         <h2 class="text-lg font-bold text-white">推荐歌单</h2>
       </div>
-      <div class="text-xs text-gray-500 hover:text-indigo-400 transition cursor-pointer">
+      <div
+        class="cursor-pointer text-xs text-gray-500 transition hover:text-indigo-400"
+      >
         查看全部
       </div>
     </div>
     <div
-      class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 overflow-hidden"
+      class="grid grid-cols-3 gap-4 overflow-hidden md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
     >
       <PlayListItem
         v-for="item in recommendList"

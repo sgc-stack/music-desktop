@@ -47,5 +47,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Toast: typeof import('./components/Toast.vue')['default']
+    VolumeControl: typeof import('./components/VolumeControl.vue')['default']
   }
 }

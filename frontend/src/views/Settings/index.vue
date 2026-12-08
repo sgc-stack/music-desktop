@@ -179,21 +179,21 @@ const poll = checkStatus
 
 <template>
   <div class="settings-page">
-    <div class="max-w-3xl mx-auto space-y-6">
+    <div class="mx-auto max-w-3xl space-y-6">
       <div class="mb-2">
-        <h1 class="text-2xl font-bold set-text">设置</h1>
-        <p class="text-sm set-muted mt-1">配置服务器地址与各平台账号 Cookie</p>
+        <h1 class="set-text text-2xl font-bold">设置</h1>
+        <p class="set-muted mt-1 text-sm">配置服务器地址与各平台账号 Cookie</p>
       </div>
-      <div class="border border-[#2b2b2e] p-5 rounded-2xl bg-[#121218]">
-        <div class="flex items-center gap-3 mb-4">
+      <div class="rounded-2xl border border-[#2b2b2e] bg-[#121218] p-5">
+        <div class="mb-4 flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#20213f] text-[#6366f1]"
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#20213f] text-[#6366f1]"
           >
             <i-lucide-server />
           </div>
           <div>
-            <h2 class="text-sm font-semibold set-text">服务器地址</h2>
-            <p class="text-[11px] set-muted">go-music-api 服务端地址</p>
+            <h2 class="set-text text-sm font-semibold">服务器地址</h2>
+            <p class="set-muted text-[11px]">go-music-api 服务端地址</p>
           </div>
         </div>
         <div class="flex gap-2">
@@ -201,7 +201,7 @@ const poll = checkStatus
             placeholder="请输入服务端地址"
             v-model="softwareCnf.serverAddr"
             @keyup.enter="saveAddr"
-            class="flex-1 bg-[#25252a] border border-[#39393e] rounded-xl pt-2.5 pb-2.5 pl-3 pr-3 text-[13px]"
+            class="flex-1 rounded-xl border border-[#39393e] bg-[#25252a] pt-2.5 pr-3 pb-2.5 pl-3 text-[13px]"
           />
           <button class="set-btn-ghost" @click="testConn">
             <i-lucide-plug-zap />
@@ -210,26 +210,26 @@ const poll = checkStatus
         </div>
       </div>
 
-      <div class="border border-[#2b2b2e] p-5 rounded-2xl bg-[#121218]">
-        <div class="flex items-center gap-3 mb-4">
+      <div class="rounded-2xl border border-[#2b2b2e] bg-[#121218] p-5">
+        <div class="mb-4 flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#20213f] text-[#6366f1]"
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#20213f] text-[#6366f1]"
           >
             <i-lucide-cookie />
           </div>
           <div>
-            <h2 class="text-sm font-semibold set-text">平台账号Cookie</h2>
-            <p class="text-[11px] set-muted">用于访问需要登录的歌曲与歌单</p>
+            <h2 class="set-text text-sm font-semibold">平台账号Cookie</h2>
+            <p class="set-muted text-[11px]">用于访问需要登录的歌曲与歌单</p>
           </div>
         </div>
 
-        <div class="bg-[#25252a] p-3 rounded-2xl mb-4">
-          <div class="flex items-center gap-3 mb-2">
+        <div class="mb-4 rounded-2xl bg-[#25252a] p-3">
+          <div class="mb-2 flex items-center gap-3">
             <span
-              class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold bg-[#482a2d] text-[#f87171]"
+              class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#482a2d] text-[10px] font-bold text-[#f87171]"
               >网</span
             >
-            <span class="text-sm font-medium set-text">网易云音乐</span>
+            <span class="set-text text-sm font-medium">网易云音乐</span>
           </div>
           <div class="flex gap-3">
             <input
@@ -237,20 +237,23 @@ const poll = checkStatus
               v-model="wangYiCookie"
               class="set-input flex-1 font-mono text-xs"
             />
-            <button class="set-btn-ghost" @click="openQrWin('网易云音乐', 'netease')">
+            <button
+              class="set-btn-ghost"
+              @click="openQrWin('网易云音乐', 'netease')"
+            >
               <i-simple-icons-neteasecloudmusic />
               扫码
             </button>
           </div>
         </div>
 
-        <div class="bg-[#25252a] p-3 rounded-2xl mb-4">
-          <div class="flex items-center gap-3 mb-2">
+        <div class="mb-4 rounded-2xl bg-[#25252a] p-3">
+          <div class="mb-2 flex items-center gap-3">
             <span
-              class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold bg-[#254032] text-[#4ade80]"
+              class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#254032] text-[10px] font-bold text-[#4ade80]"
               >Q</span
             >
-            <span class="text-sm font-medium set-text">QQ音乐</span>
+            <span class="set-text text-sm font-medium">QQ音乐</span>
           </div>
           <div class="flex gap-3">
             <input
@@ -269,13 +272,13 @@ const poll = checkStatus
           </div>
         </div>
 
-        <div class="bg-[#25252a] p-3 rounded-2xl">
-          <div class="flex items-center gap-3 mb-2">
+        <div class="rounded-2xl bg-[#25252a] p-3">
+          <div class="mb-2 flex items-center gap-3">
             <span
-              class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold bg-[#28344d] text-[#60a5fa]"
+              class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#28344d] text-[10px] font-bold text-[#60a5fa]"
               >酷</span
             >
-            <span class="text-sm font-medium set-text">酷狗音乐</span>
+            <span class="set-text text-sm font-medium">酷狗音乐</span>
           </div>
           <div class="flex gap-3">
             <input
@@ -283,7 +286,10 @@ const poll = checkStatus
               placeholder="粘贴酷狗音乐 Cookie"
               class="set-input flex-1 font-mono text-xs"
             />
-            <button class="set-btn-ghost" @click="openQrWin('酷狗音乐', 'kugou')">
+            <button
+              class="set-btn-ghost"
+              @click="openQrWin('酷狗音乐', 'kugou')"
+            >
               <i-ooui-qr-code />
               扫码
             </button>
@@ -291,16 +297,16 @@ const poll = checkStatus
         </div>
       </div>
 
-      <div class="border border-[#2b2b2e] p-5 rounded-2xl bg-[#121218]">
-        <div class="flex items-center gap-3 mb-4">
+      <div class="rounded-2xl border border-[#2b2b2e] bg-[#121218] p-5">
+        <div class="mb-4 flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-xl flex items-center justify-center bg-[#20213f] text-[#6366f1]"
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#20213f] text-[#6366f1]"
           >
             <i-lucide-server />
           </div>
           <div>
-            <h2 class="text-sm font-semibold set-text">下载位置</h2>
-            <p class="text-[11px] set-muted">歌曲下载到电脑上的位置</p>
+            <h2 class="set-text text-sm font-semibold">下载位置</h2>
+            <p class="set-muted text-[11px]">歌曲下载到电脑上的位置</p>
           </div>
         </div>
         <div class="flex gap-2">
@@ -308,7 +314,7 @@ const poll = checkStatus
             placeholder="请输入歌曲保存位置"
             v-model="softwareCnf.downLocation"
             disabled
-            class="flex-1 bg-[#25252a] border border-[#39393e] rounded-xl pt-2.5 pb-2.5 pl-3 pr-3 text-[13px]"
+            class="flex-1 rounded-xl border border-[#39393e] bg-[#25252a] pt-2.5 pr-3 pb-2.5 pl-3 text-[13px]"
           />
           <button class="set-btn-ghost" @click="selectDir">选择下载目录</button>
         </div>
@@ -342,30 +348,34 @@ const poll = checkStatus
             <h3 class="text-sm font-semibold" style="color: #e5e7eb">
               {{ qrDialog.platformLabel }} 扫码登录
             </h3>
-            <button class="set-icon-btn" @click="closeQrDialog" style="color: #9ca3af">
+            <button
+              class="set-icon-btn"
+              @click="closeQrDialog"
+              style="color: #9ca3af"
+            >
               <i-lucide-x class="w-4.5" />
             </button>
           </div>
 
           <!-- 内容区 -->
-          <div class="px-6 py-8 flex flex-col items-center text-center">
+          <div class="flex flex-col items-center px-6 py-8 text-center">
             <!-- 加载中：用暗色背景代替突兀的白块 -->
             <div
               v-if="qrDialog.loading"
-              class="w-48 h-48 rounded-2xl flex items-center justify-center"
+              class="flex h-48 w-48 items-center justify-center rounded-2xl"
               style="
                 background: rgba(255, 255, 255, 0.04);
                 border: 1px dashed rgba(255, 255, 255, 0.1);
               "
             >
-              <i-lucide-loader-2 class="w-8 spin text-[#6366f1]" />
+              <i-lucide-loader-2 class="spin w-8 text-[#6366f1]" />
             </div>
 
             <!-- 二维码生成成功：白底 -->
             <div
               v-else-if="qrDialog.status !== 'error'"
               id="qrCanvasBox"
-              class="w-48 h-48 rounded-2xl bg-white p-2 flex items-center justify-center shadow-lg"
+              class="flex h-48 w-48 items-center justify-center rounded-2xl bg-white p-2 shadow-lg"
             >
               <img :src="qrCodeContent" alt="1" />
             </div>
@@ -373,7 +383,7 @@ const poll = checkStatus
             <!-- 错误状态 -->
             <div
               v-else
-              class="w-48 h-48 rounded-2xl flex flex-col items-center justify-center gap-2"
+              class="flex h-48 w-48 flex-col items-center justify-center gap-2 rounded-2xl"
               style="
                 background: rgba(255, 255, 255, 0.04);
                 border: 1px dashed rgba(255, 255, 255, 0.1);
@@ -385,12 +395,12 @@ const poll = checkStatus
 
             <!-- 状态文字：调亮了颜色，保证可读性 -->
             <p
-              class="text-sm mt-5 font-medium"
+              class="mt-5 text-sm font-medium"
               :style="{ color: qrDialog.statusColor || '#e5e7eb' }"
             >
               {{ qrDialog.statusText }}
             </p>
-            <p class="text-[12px] mt-1.5" style="color: #9ca3af">
+            <p class="mt-1.5 text-[12px]" style="color: #9ca3af">
               请使用 {{ qrDialog.platformLabel }} App 扫描二维码
             </p>
 

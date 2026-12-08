@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-VERSION="2.0.6"
+VERSION="2.0.8"
 echo "🔖 当前构建版本: $VERSION"
 
 # 公共环境变量只设置一次

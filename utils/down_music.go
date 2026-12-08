@@ -27,6 +27,14 @@ func (d *DownloadService) ServiceStartup(ctx context.Context, options applicatio
 
 // StarDownload 开始下载
 func (d *DownloadService) StarDownload(id, fileName, source, artist, savePath, httpUrl string) (string, error) {
+	if savePath == "" {
+		application.Get().Event.Emit("download:error", "请设置文件保存位置")
+		return "", fmt.Errorf("下载位置不能为空")
+	}
+	if httpUrl == "" {
+		application.Get().Event.Emit("download:error", "请设置服务器地址")
+		return "", fmt.Errorf("服务器不能为空")
+	}
 	params := url.Values{}
 	// 2. 添加参数 (Add 会追加，Set 会覆盖)
 	params.Add("id", id)

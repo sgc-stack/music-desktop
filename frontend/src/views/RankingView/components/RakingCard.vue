@@ -18,7 +18,9 @@ const sourceName = (source: string): string => {
 </script>
 
 <template>
-  <div class="border rounded-2xl border-[#252529] flex flex-col">
+  <div
+    class="border rounded-2xl border-[#252529] hover:border-[#6366f1] transition-colors duration-1000 cursor-pointer flex flex-col"
+  >
     <!--    头部-->
     <div class="p-4 flex justify-between items-center gap-1.5">
       <img :src="toplist.cover" class="w-12 h-12 rounded" />
