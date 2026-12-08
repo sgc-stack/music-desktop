@@ -15,13 +15,18 @@ func GenMenu(app *application.App) {
 		menu.AddRole(application.AppMenu)
 	}
 
-	// 添加 Help 菜单角色
-	menu.AddRole(application.HelpMenu)
+	help := menu.AddSubmenu("帮助")
 
-	// 获取 Help 的子菜单并添加自定义项
-	helpSubmenu := menu.FindByRole(application.HelpMenu).GetSubmenu()
-	helpSubmenu.Add("检查更新…").OnClick(func(ctx *application.Context) {
-		// 确保 app.Updater 已初始化
+	help.Add("项目GitHub").OnClick(func(ctx *application.Context) {
+		url := "https://github.com/sgc-stack/music-desktop"
+		err := app.Browser.OpenURL(url)
+		if err != nil {
+			app.Logger.Error("打开链接失败", "err", err)
+			app.Dialog.Error().SetMessage("无法打开网页").Show()
+		}
+	})
+
+	help.Add("检查更新…").OnClick(func(ctx *application.Context) {
 		go func() {
 			if err := app.Updater.CheckAndInstall(context.Background()); err != nil {
 				// 这里可以添加日志或用户提示

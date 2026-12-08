@@ -65,6 +65,7 @@ const playSong = (s: Song) => {
   playerStore.playSong(s)
 }
 const clearPlayList = () => {
+  if (playerStore.playlist.length == 0) return
   playerStore.clearPlayList()
 }
 onUnmounted(() => {
