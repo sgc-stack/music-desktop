@@ -30,3 +30,27 @@ export const formatTime = (time: number) => {
   const s = Math.floor(time % 60)
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
 }
+
+/**
+ * 将数组类型的参数序列化为重复 key 的形式
+ * 例: { sources: ['qq', 'kugou'] } => 'sources=qq&sources=kugou'
+ */
+export const arrayParamsSerializer = {
+  serialize: (params: Record<string, any>) => {
+    const parts: string[] = []
+
+    for (const key in params) {
+      const value = params[key]
+
+      if (Array.isArray(value)) {
+        value.forEach((val) => {
+          parts.push(`${key}=${encodeURIComponent(val)}`)
+        })
+      } else if (value !== undefined && value !== null) {
+        parts.push(`${key}=${encodeURIComponent(value)}`)
+      }
+    }
+
+    return parts.join('&')
+  },
+}
