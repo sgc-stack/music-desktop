@@ -6,7 +6,7 @@
 
   <!-- 徽章 (Badges) -->
   <p>
-    <img src="https://img.shields.io/badge/Wails-v3-DF2B2B?style=flat-square&logo=go" alt="Wails" />
+    <img src="https://img.shields.io/badge/Wails-v3-DF2B2B?style=flat-square&logo=wails" alt="Wails" />
     <img src="https://img.shields.io/badge/Vue-3.x-42b883?style=flat-square&logo=vue.js" alt="Vue3" />
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go" alt="Go" />
