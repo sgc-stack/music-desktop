@@ -28,7 +28,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'ranking',
         name: 'Ranking',
-        component: () => import('@/views/RankingView/index.vue'),
+        component: () => import('@/views/rank/RankingView/index.vue'),
       },
       {
         path: 'my-playlist',
@@ -49,6 +49,11 @@ const routes: RouteRecordRaw[] = [
         path: 'search-result',
         name: '搜索结果',
         component: () => import('@/views/SearchResult/index.vue'),
+      },
+      {
+        path: 'rank-detail',
+        name: '榜单详情',
+        component: () => import('@/views/rank/RankDetail/index.vue'),
       },
     ],
   },

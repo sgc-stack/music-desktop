@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { KugouToplist, NeteaseToplist, QqToplist } from '@/apis/rank/types'
 import { formatNumber } from '@/util/format'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 const props = defineProps<{
   toplist: QqToplist | KugouToplist | NeteaseToplist
@@ -15,18 +17,30 @@ const sourceName = (source: string): string => {
     return '网易云'
   }
 }
+
+// 跳转到榜单详情
+const jumpRankDetail = () => {
+  router.push({
+    path: '/rank-detail',
+    query: {
+      rankId: props.toplist.id,
+    },
+  })
+}
 </script>
 
 <template>
   <div
-    class="border rounded-2xl border-[#252529] hover:border-[#6366f1] transition-colors duration-1000 cursor-pointer flex flex-col"
+    class="flex cursor-pointer flex-col rounded-2xl border border-[#252529] transition-colors duration-1000 hover:border-[#6366f1]"
   >
     <!--    头部-->
-    <div class="p-4 flex justify-between items-center gap-1.5">
-      <img :src="toplist.cover" class="w-12 h-12 rounded" />
+    <div class="flex items-center justify-between gap-1.5 p-4">
+      <img :src="toplist.cover" class="h-12 w-12 rounded" />
       <div class="flex-1">
         <div class="flex gap-2">
-          <h1 class="text-sm font-semibold set-text truncate">{{ toplist.name }}</h1>
+          <h1 class="set-text truncate text-sm font-semibold">
+            {{ toplist.name }}
+          </h1>
           <span
             class="platform-tag"
             :class="{
@@ -37,34 +51,44 @@ const sourceName = (source: string): string => {
             >{{ sourceName(toplist.source) }}</span
           >
         </div>
-        <p class="text-[11px] set-muted mt-0.5 text-[#6b7280]">每日更新</p>
+        <p class="set-muted mt-0.5 text-[11px] text-[#6b7280]">每日更新</p>
       </div>
     </div>
     <!--    身体-->
-    <div class="px-4 pb-3 space-y-1.5 text-[11px] text-[#616772] flex-1">
+    <div class="flex-1 space-y-1.5 px-4 pb-3 text-[11px] text-[#616772]">
       <div class="flex items-center gap-1.5">
-        <i-lucide-list-music class="text-[#616772] w-3 h-3" />
+        <i-lucide-list-music class="h-3 w-3 text-[#616772]" />
         <span>共 {{ toplist.track_count }}首</span>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <i-lucide-headphones class="text-[#616772] w-3 h-3" />
+        <i-lucide-headphones class="h-3 w-3 text-[#616772]" />
         <span>播放量 {{ formatNumber(toplist.play_count) }}</span>
       </div>
 
       <div class="flex items-start gap-1.5">
-        <i-lucide-info class="text-[#616772] w-3 h-3 mt-0.5 shrink-0" />
-        <span v-if="toplist.description" class="line-clamp-2">{{ toplist.description }}</span>
+        <i-lucide-info class="mt-0.5 h-3 w-3 shrink-0 text-[#616772]" />
+        <span v-if="toplist.description" class="line-clamp-2">{{
+          toplist.description
+        }}</span>
         <span v-else> 无 </span>
       </div>
     </div>
     <!--    脚部-->
     <div
-      class="flex items-center justify-between px-4 py-2.5 h-10"
+      class="flex h-10 items-center justify-between px-4 py-2.5"
       style="border-top: 1px solid #252529"
     >
-      <span class="text-[10px] set-muted text-[#6b7280]">每日更新 · 300首</span>
-      <button class="text-[11px] font-medium" style="color: #6366f1">查看全部</button>
+      <span class="set-muted text-[10px] text-[#6b7280]"
+        >每日更新 · {{ toplist.track_count }}首</span
+      >
+      <button
+        class="text-[11px] font-medium"
+        style="color: #6366f1"
+        @click="jumpRankDetail"
+      >
+        查看全部
+      </button>
     </div>
   </div>
 </template>
